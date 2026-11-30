@@ -5,11 +5,16 @@ use warnings;
 use Cpanel::JSON::XS;
 use Digest::SHA qw(sha512_hex);
 use File::Spec;
-use Scalar::Util qw(reftype);
+
+use constant MANIFEST_VERSION => 'GLPI-DEPLOY-SIGNATURE 2';
 
 sub new {
     my ($class, %params) = @_;
     return bless { logger => $params{logger} }, $class;
+}
+
+sub version {
+    return MANIFEST_VERSION;
 }
 
 sub _fail {
@@ -42,7 +47,7 @@ sub actionDigest {
 sub jobDigest {
     my ($self, $job) = @_;
     return $self->_fail('Missing signed job actions')
-        unless (reftype($job) // '') eq 'HASH' && ref($job->{actions}) eq 'ARRAY';
+        unless ref($job) eq 'HASH' && ref($job->{actions}) eq 'ARRAY';
     foreach my $action (@{$job->{actions}}) {
         return $self->_fail('Invalid signed action') unless ref($action) eq 'HASH' && keys(%$action) == 1;
         my ($name) = keys %$action;

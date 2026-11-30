@@ -39,6 +39,16 @@ sub getNextToProcess {
     shift @{$self->{actions}};
 }
 
+sub signaturePlan {
+    my ($self) = @_;
+    return {
+        actions          => $self->{actions},
+        checks           => $self->{checks},
+        requires         => $self->{requires},
+        userinteractions => $self->{userchecks},
+    };
+}
+
 sub currentStep {
     my ($self, $step) = @_;
     return $self->{_currentStep} = $step eq 'end' ? '' : $step;

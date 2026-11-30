@@ -107,7 +107,7 @@ if (length($seed) != 32) {
 }
 
 # 2. Generate manifest (SHA-512 of each file)
-my $manifest = "GLPI-DEPLOY-SIGNATURE 2\nJOB $job_digest\n";
+my $manifest = $signing->version() . "\nJOB $job_digest\n";
 my $abs_dir = abs_path($dir);
 die "Can't find package directory '$dir'\n" unless defined($abs_dir) && -d $abs_dir;
 

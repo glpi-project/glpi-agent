@@ -37,7 +37,7 @@ sub verify_signature {
     my $verify = $task->_signatureVerifier($task->{config}->{'deploy-public-key'}) or return 0;
     return $task->_verifySignature(@_, verify => $verify, job => { actions => [] }) ? 1 : 0;
 }
-my $header = "GLPI-DEPLOY-SIGNATURE 2\nJOB " . $signing->jobDigest({ actions => [] }) . "\n";
+my $header = $signing->version() . "\nJOB " . $signing->jobDigest({ actions => [] }) . "\n";
 
 # Mock workdir object
 {

@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use lib 't/lib';
 
+use Digest::SHA qw(sha512_hex);
 use English qw(-no_match_vars);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -55,7 +56,7 @@ subtest 'Signing tool and real crypto backends interoperate' => sub {
     my $file = File::Spec->catfile($payload, 'file.txt');
     write_file($file, 'original content');
     my $seed = chr(1) x 32;
-    my ($public_key) = Crypt::Ed25519::generate_keypair($seed);
+    my ($public_key, $private_key) = Crypt::Ed25519::generate_keypair($seed);
     my $key = File::Spec->catfile($directory, 'private.key');
     write_file($key, unpack('H*', $seed));
     my $command = 'echo signed-command';
@@ -66,6 +67,14 @@ subtest 'Signing tool and real crypto backends interoperate' => sub {
         '--key', $key, '--command', $command);
     is($CHILD_ERROR, 0, 'Signing tool succeeds through a directory alias');
     my $job = { actions => [{ cmd => { exec => $command } }] };
+    my $signature_file = File::Spec->catfile($payload, 'signature.sig');
+    open my $handle, '<:raw', $signature_file or die "Can't read $signature_file: $ERRNO";
+    my $original = do { local $/; <$handle> };
+    close $handle;
+    my $crlf_manifest = join("\r\n",
+        $signing->version(), 'JOB ' . $signing->jobDigest($job),
+        sha512_hex('original content') . ' file.txt', '');
+    my $crlf_signature = unpack('H*', Crypt::Ed25519::sign($crlf_manifest, $public_key, $private_key));
 
     foreach my $backend ('Crypt::Ed25519', 'CryptX') {
         subtest $backend => sub {
@@ -92,6 +101,15 @@ subtest 'Signing tool and real crypto backends interoperate' => sub {
             write_file($file, 'modified content');
             ok(!$task->_verifySignature(workdir => $workdir, verify => $verify, job => $job), 'Tampered payload is rejected');
             write_file($file, 'original content');
+            write_file($signature_file, "$crlf_signature\r\n$crlf_manifest");
+            ok($task->_verifySignature(workdir => $workdir, verify => $verify, job => $job),
+                'Signed CRLF bytes are preserved');
+            my $normalized = $crlf_manifest;
+            $normalized =~ s/\r\n/\n/g;
+            write_file($signature_file, "$crlf_signature\n$normalized");
+            ok(!$task->_verifySignature(workdir => $workdir, verify => $verify, job => $job),
+                'Newline changes invalidate the signature');
+            write_file($signature_file, $original);
         };
     }
 };

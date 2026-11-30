@@ -229,7 +229,7 @@ subtest 'Real signatures bind the entire deployment plan' => sub {
     write_file(File::Spec->catfile($payload, 'manifest.sig'), $original);
     ok(!$verify->(), 'Two competing signature files are rejected');
     unlink File::Spec->catfile($payload, 'manifest.sig');
-    my $manifest = 'GLPI-DEPLOY-SIGNATURE 2' . "\nJOB " . $signing->jobDigest($job) . "\n";
+    my $manifest = $signing->version() . "\nJOB " . $signing->jobDigest($job) . "\n";
     my $sign_manifest = sub {
         my ($content) = @_;
         write_file($signature, unpack('H*', Crypt::Ed25519::sign($content, $public, $private)) . "\n" . $content);
@@ -246,9 +246,10 @@ subtest 'Real signatures bind the entire deployment plan' => sub {
     write_file($signature, $original);
 
     my $checked = GLPI::Agent::Task::Deploy::Job->new(data => dclone($job), logger => $logger);
-    my $before = $signing->jobDigest($checked);
+    my $before = $signing->jobDigest($checked->signaturePlan());
+    is($before, $signing->jobDigest($job), 'Runtime plan matches the signer input');
     ok(!$checked->skip_on_check_failure(), 'Signed check can execute');
-    is($signing->jobDigest($checked), $before, 'Check execution does not mutate the signed plan');
+    is($signing->jobDigest($checked->signaturePlan()), $before, 'Check execution does not mutate the signed plan');
     $authorized = $verify->();
     ok($authorized, 'Original plan restored');
     $processor->starting();

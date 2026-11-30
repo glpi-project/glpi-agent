@@ -337,7 +337,7 @@ sub processRemote {
             $authorizedActions = $self->_verifySignature(
                 workdir => $workdir,
                 verify  => $verify,
-                job     => $job
+                job     => $job->signaturePlan()
             );
             unless ($authorizedActions) {
                 $job->setStatus(
@@ -523,11 +523,8 @@ sub _verifySignature {
         return 0;
     }
 
-    my $handle = getFileHandle(file => $sigFile, local => 1, logger => $logger);
-    return 0 unless $handle;
-    binmode $handle;
-    my $content = do { local $/; <$handle> };
-    close $handle;
+    # Verify the original bytes, including CRLF on Windows.
+    my $content = getAllLines(file => $sigFile, mode => '<:raw', local => 1, logger => $logger);
     return 0 unless defined($content);
     # Support format: <signature_hex>\n<manifest_content>
     # or manifest with signature at the end: <manifest_content>\n# Signature: <signature_hex>
@@ -555,9 +552,9 @@ sub _verifySignature {
     my $job_line = shift @lines;
     my ($expected_job) = defined($job_line) ? $job_line =~ /\AJOB ([a-f0-9]{128})\z/ : ();
     my $actual_job = $signing->jobDigest($params{job}) or return;
-    unless (defined($version) && $version eq 'GLPI-DEPLOY-SIGNATURE 2' &&
+    unless (defined($version) && $version eq $signing->version() &&
             $expected_job && $actual_job && $actual_job eq $expected_job) {
-        $logger->error('Security check error: missing or mismatched signed deployment plan (version 2 required)');
+        $logger->error('Security check error: missing or mismatched signed deployment plan');
         return 0;
     }
 

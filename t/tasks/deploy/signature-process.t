@@ -50,7 +50,7 @@ foreach my $case ('valid', 'changed destination', 'unsigned file', 'auto extract
             } }],
         };
         my $content = 'approved configuration';
-        my $manifest = "GLPI-DEPLOY-SIGNATURE 2\nJOB " . $signing->jobDigest($job) . "\n";
+        my $manifest = $signing->version() . "\nJOB " . $signing->jobDigest($job) . "\n";
         $manifest = '' if $case eq 'legacy manifest';
         $manifest .= sha512_hex($content) . " agent.cfg\n";
         my $signature = unpack('H*', Crypt::Ed25519::sign($manifest, $public, $private));
