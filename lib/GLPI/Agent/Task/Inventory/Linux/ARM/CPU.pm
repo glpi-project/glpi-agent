@@ -32,17 +32,51 @@ sub doInventory {
 }
 
 sub _getCPUsFromProc {
+    my (%params) = @_;
+
     my @cpus;
 
     # https://github.com/joyent/libuv/issues/812
-    foreach my $cpu (getCPUsFromProc(@_)) {
-        push @cpus, {
+    foreach my $cpu (getCPUsFromProc(%params)) {
+        my $proc = {
             ARCH  => $cpu->{'cpu architecture'} && $cpu->{'cpu architecture'} =~ /^(\d+)/ && int($1) >= 8 ? 'aarch64' : 'arm',
             NAME  => $cpu->{'model name'} || $cpu->{processor}
         };
+
+        if (!empty($proc->{NAME}) && $proc->{NAME} =~ /^\d+$/) {
+            my $model = _getCPUModel(
+                id      => $cpu->{'cpu implementer'} // '',
+                model   => $cpu->{'cpu part'}        // '',
+                logger  => $params{logger},
+            );
+            $proc->{NAME} = $model unless empty($model);
+        }
+
+        push @cpus, $proc;
     }
 
     return @cpus;
+}
+
+my $models;
+
+sub _getCPUModel {
+    my (%params) = @_;
+
+    return if empty($params{id}) || empty($params{model});
+
+    return $models->{$params{id}}->{$params{model}}
+        if exists($models->{$params{id}}) && !empty($models->{$params{id}}->{$params{model}});
+
+    return $models->{$params{id}}->{$params{model}} = getFirstLine(
+        command => [ 'lscpu', '--arm-id='.$params{id}, '--arm-model='.$params{model} ],
+        %params
+    );
+}
+
+# Used for unittest only to prefill $models hash ref
+sub _setCPUModels {
+    ($models) = @_;
 }
 
 1;
