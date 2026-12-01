@@ -54,10 +54,14 @@ collect:
 
 packaging:
 * Support rpm packaging signing
-* Updated MacOSX packages to keep configuration during upgrade and use zlib 1.4
+* Update MacOSX packages to use:
+  - install script keeping configuration during upgrade
+  - OpenSSL 3.5.10
+  - zlib 1.4
 * Update Windows packaging to use:
   - gcc 16.2.0posix-23.1.3-14.0.0-msvcrt-r3
   - msys2-base 20261120
+  - OpenSSL 3.5.10
   - zlib 1.4
   - libiconv 1.19.1
   - 7-Zip v26.06
