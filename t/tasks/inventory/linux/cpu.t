@@ -235,40 +235,91 @@ my %arm = (
         }
     ],
     'linux-raspberry-pi-3-model-b' => [
+        # lscpu source: https://openbenchmarking.org/system/1803229-FO-MODEL3BPL15/Raspberry%20Pi%203%20Model%20B/lscpu
+        # OS: Raspbian 9.4
         {
-            ARCH  => 'arm',
-            NAME  => 'ARMv7 Processor rev 4 (v7l)'
+            ARCH         => 'armv7l',
+            NAME         => 'ARMv7 Processor rev 4 (v7l)',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '1200',
         },
-        {
-            ARCH  => 'arm',
-            NAME  => 'ARMv7 Processor rev 4 (v7l)'
-        },
-        {
-            ARCH  => 'arm',
-            NAME  => 'ARMv7 Processor rev 4 (v7l)'
-        },
-        {
-            ARCH  => 'arm',
-            NAME  => 'ARMv7 Processor rev 4 (v7l)'
-        }
     ],
-    'linux-raspberry-pi-3-model-b-on-bookworm' => [
+    'linux-raspberry-pi-3-model-b-plus' => [
+        # Source: https://openbenchmarking.org/system/1803229-FO-MODEL3BPL15/Raspberry%20Pi%203%20Model%20B+
+        # OS: Raspbian 9.4
         {
-            ARCH  => 'aarch64',
-            NAME  => '0'
+            ARCH         => 'armv7l',
+            NAME         => 'ARMv7 Processor rev 4 (v7l)',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '1400',
+        },
+    ],
+    'linux-raspberry-pi-5-model-b-rev-1.1' => [
+        # Source: https://openbenchmarking.org/system/2505197-NE-RASPBERRY11/V3D%207.1.10.2
+        # OS: Debian 12
+        {
+            ARCH         => 'aarch64',
+            NAME         => 'Cortex-A76',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '2900',
+        },
+    ],
+    'linux-debian-13-armv8' => [
+        # Source: https://openbenchmarking.org/system/2605080-NE-NEWTEST8141/new%20run
+        # OS: Debian 13
+        {
+            ARCH         => 'aarch64',
+            NAME         => 'Cortex-A55',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '1804',
         },
         {
-            ARCH  => 'aarch64',
-            NAME  => '1'
+            ARCH         => 'aarch64',
+            NAME         => 'Cortex-A78',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '2400',
+        },
+    ],
+    'linux-ubuntu-24-armv8-dell-pro-max' => [
+        # Source: https://openbenchmarking.org/system/2611113-NE-PRIMER06132/a
+        # OS: Ubunto 24.04
+        {
+            ARCH         => 'aarch64',
+            NAME         => 'Cortex-X925',
+            CORE         => '10',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '3900',
         },
         {
-            ARCH  => 'aarch64',
-            NAME  => '2'
+            ARCH         => 'aarch64',
+            NAME         => 'Cortex-A725',
+            CORE         => '10',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '2808',
         },
+    ],
+    'odroid-armv7' => [
+        # Source: https://openbenchmarking.org/system/1311043-SO-1309256UT43/ODROID-XU
+        # OS: Ubuntu 13
         {
-            ARCH  => 'aarch64',
-            NAME  => '3'
-        }
+            ARCH         => 'armv7l',
+            NAME         => 'armv7l Processor',
+            CORE         => '4',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+        },
     ],
 );
 
@@ -370,7 +421,10 @@ foreach my $test (keys %mips) {
 
 foreach my $test (keys %arm) {
     my $file = "resources/linux/proc/cpuinfo/$test";
+    my $lscpu = "resources/linux/lscpu/$test";
     my @cpus = GLPI::Agent::Task::Inventory::Linux::ARM::CPU::_getCPUsFromProc(file => $file);
+    @cpus = GLPI::Agent::Task::Inventory::Linux::ARM::CPU::_getCPUsFromLscpu(file => $lscpu)
+        if -e $lscpu && @cpus > 1;
     cmp_deeply(\@cpus, $arm{$test}, $test);
     lives_ok {
         $inventory->addEntry(section => 'CPUS', entry => $_) foreach @cpus;

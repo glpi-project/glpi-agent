@@ -20,10 +20,22 @@ sub doInventory {
     my $inventory = $params{inventory};
     my $logger    = $params{logger};
 
-    foreach my $cpu (_getCPUsFromProc(
+    my @cpus = _getCPUsFromProc(
         logger  => $logger,
         file    => '/proc/cpuinfo'
-    )) {
+    );
+
+    # Originally we expect only one cpu, but on more recent cpus, we have more
+    # than one core and name isn't correct. In that case, we need to switch to
+    # lscpu parsing
+    if (@cpus > 1) {
+        @cpus = _getCPUsFromLscpu(
+            logger  => $logger,
+            command => 'lscpu'
+        );
+    }
+
+    foreach my $cpu (@cpus) {
         $inventory->addEntry(
             section => 'CPUS',
             entry   => $cpu
@@ -40,6 +52,65 @@ sub _getCPUsFromProc {
             ARCH  => $cpu->{'cpu architecture'} && $cpu->{'cpu architecture'} =~ /^(\d+)/ && int($1) >= 8 ? 'aarch64' : 'arm',
             NAME  => $cpu->{'model name'} || $cpu->{processor}
         };
+    }
+
+    return @cpus;
+}
+
+my %fields = (
+    ARCH            => qr/^Architecture$/i,
+    NAME            => qr/^Model name$/i,
+    CORE            => qr/^Core\(s\) per (socket|cluster)$/i,
+    THREAD          => qr/^Thread\(s\) per core$/i,
+    MANUFACTURER    => qr/^Vendor ID$/i,
+    SPEED           => qr/^CPU max MHz$/i,
+    # Flags is the last field for each cpu
+    _LAST_FIELD     => qr/^Flags$/i,
+);
+my @fields = keys(%fields);
+
+sub _getCPUsFromLscpu {
+    my (%params) = @_;
+
+    my @output = getAllLines(%params)
+        or return;
+
+    my @cpus;
+
+    my $cpu = {
+            ARCH            => "arm",
+            CORE            => "1",
+            THREAD          => "1",
+            MANUFACTURER    => "ARM",
+    };
+
+    foreach my $line (@output) {
+        my ($field, $value) = $line =~ /^([^:]+)\s*:\s*(.*)\s*$/
+            or next;
+
+        my $key = first { $field =~ $fields{$_} } @fields;
+        next if empty($key);
+
+        if ($key eq '_LAST_FIELD') {
+            $cpu->{NAME} = ($cpu->{ARCH} // $cpu->{MANUFACTURER}) . " Processor"
+                if empty($cpu->{NAME});
+            # push a copy of current cpu
+            push @cpus, { %{$cpu} };
+            next;
+        }
+
+        if ($key eq 'SPEED') {
+            ($cpu->{$key}) = $value =~ /^(\d+)/;
+        } else {
+            $cpu->{$key} = $value;
+        }
+    }
+
+    unless (@cpus) {
+        $cpu->{NAME} = ($cpu->{ARCH} // $cpu->{MANUFACTURER}) . " Processor"
+            if empty($cpu->{NAME});
+
+        push @cpus, $cpu ;
     }
 
     return @cpus;
