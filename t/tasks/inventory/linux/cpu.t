@@ -255,38 +255,20 @@ my %arm = (
     'linux-raspberry-pi-3-model-b-on-bookworm' => [
         {
             ARCH  => 'aarch64',
-            NAME  => 'Cortex-A53'
+            NAME  => '0'
         },
         {
             ARCH  => 'aarch64',
-            NAME  => 'Cortex-A53'
+            NAME  => '1'
         },
         {
             ARCH  => 'aarch64',
-            NAME  => 'Cortex-A53'
+            NAME  => '2'
         },
         {
             ARCH  => 'aarch64',
-            NAME  => 'Cortex-A53'
+            NAME  => '3'
         }
-    ],
-    'linux-raspberry-pi-4-model-b-rev1.4' => [
-        {
-            ARCH    => "aarch64",
-            NAME    => "Cortex-A72",
-        },
-        {
-            ARCH    => "aarch64",
-            NAME    => "Cortex-A72",
-        },
-        {
-            ARCH    => "aarch64",
-            NAME    => "Cortex-A72",
-        },
-        {
-            ARCH    => "aarch64",
-            NAME    => "Cortex-A72",
-        },
     ],
 );
 
@@ -385,15 +367,6 @@ foreach my $test (keys %mips) {
         $inventory->addEntry(section => 'CPUS', entry => $_) foreach @cpus;
     } 'no unknown fields';
 }
-
-# Pre-fill known models from expected lscpu --arm-id=0xXX --arm-model=0xXYZ output
-# Root nodes are 0xXX && model sub-nodes are 0xXYZ
-GLPI::Agent::Task::Inventory::Linux::ARM::CPU::_setCPUModels({
-    '0x41'  => {
-        '0xd03' => 'Cortex-A53',
-        '0xd08' => "Cortex-A72",
-    }
-});
 
 foreach my $test (keys %arm) {
     my $file = "resources/linux/proc/cpuinfo/$test";

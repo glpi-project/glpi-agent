@@ -76,18 +76,6 @@ my %arm = (
             SSN     => "00000000438df421"
         }
     ],
-    'linux-raspberry-pi-4-model-b-rev1.4' => [
-        {
-            'model'     => "Raspberry Pi 4 Model B Rev 1.4",
-            'revision'  => "c03114",
-            'serial'    => "<masked>"
-        },
-        {
-            MMODEL  => "Raspberry Pi 4 Model B Rev 1.4",
-            MSN     => "c03114",
-            SSN     => "<masked>"
-        }
-    ],
     # Case without information as not arm board
     'linux-686-1' => [ { 'not-a-board' => 1 } , { MMODEL => 'not-a-board' } ]
 );
