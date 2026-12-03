@@ -67,6 +67,7 @@ sub loadWMIDump {
 
     my @objects;
     my $object;
+    my $previousline;
     while (my $line = <$handle>) {
         chomp $line;
         next if $line =~ /^#/;
@@ -75,16 +76,39 @@ sub loadWMIDump {
             my $key = $1;
             my $value = $2;
             next unless $properties{$key};
-            if ($value =~ /{(".*")}/) {
+            $value =~ s/&amp;/&/g;
+            if ($value =~ /{"(.*)"}/) {
                 # values list
-                my @values =
-                    map { /"([^"]+)"/ }
-                    split(/,/, $1);
+                my @values = split(/","/, $1);
                 $object->{$key} = \@values;
             } else {
-                $value =~ s/&amp;/&/g;
                 $object->{$key} = $value;
             }
+            next;
+        }
+
+        # Support Get-Instance --ClassName XXX | Format-List output
+
+        # Handle value extension on new line
+        if (defined($previousline) && $line =~ /^ \s+ (\S+.*) $/x) {
+            $line = $previousline . $1;
+        }
+        undef $previousline;
+
+        # Extended previous line can than update a value even in value to values array
+        if ($line =~ /^ (\w+) (?:\s*) : \s (.+) $/x) {
+            my $key = $1;
+            my $value = $2;
+            next unless $properties{$key};
+            if ($value =~ /{(.*)}/) {
+                # values list
+                my @values = split(/, /, $1);
+                $object->{$key} = \@values;
+            } else {
+                $object->{$key} = $value;
+            }
+            # Keep previous line if we need to reanalyze it on an extension
+            $previousline = $line;
             next;
         }
 
