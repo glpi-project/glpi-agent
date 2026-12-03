@@ -23,6 +23,7 @@ inventory:
   * Support installation date in linux debian softwares inventory
 * fix #1272: Wrong network interfaces inventory under docker
 * fix #1251: Updated ARM cpus inventory on linux
+* Updated windows memory inventory while falling back on WMI requests
 
 remoteinventory:
 * Support opening commands passed by array ref

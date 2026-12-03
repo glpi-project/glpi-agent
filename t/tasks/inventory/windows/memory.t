@@ -65,6 +65,7 @@ my %tests = (
             CAPTION      => 'Physical Memory',
             REMOVABLE    => 0,
             DESCRIPTION  => 'Physical Memory',
+            MEMORYCORRECTION => 'None',
             CAPACITY     => '2048'
         },
         {
@@ -115,6 +116,32 @@ my %tests = (
             REMOVABLE    => 0,
             DESCRIPTION  => 'Physical Memory',
             CAPACITY     => '1024'
+        }
+    ],
+    'win-10-11-ru' => [
+        {
+            NUMSLOTS     => 0,
+            FORMFACTOR   => 'Unknown',
+            SERIALNUMBER => 'Not Available',
+            TYPE         => 'LPDDR4',
+            SPEED        => '4267',
+            CAPTION      => 'Физическая память',
+            REMOVABLE    => 0,
+            DESCRIPTION  => 'Физическая память',
+            CAPACITY     => '8192',
+            MEMORYCORRECTION => 'None',
+        },
+        {
+            NUMSLOTS     => 1,
+            FORMFACTOR   => 'Unknown',
+            SERIALNUMBER => 'Not Available',
+            TYPE         => 'LPDDR4',
+            SPEED        => '4267',
+            CAPTION      => 'Физическая память',
+            REMOVABLE    => 0,
+            DESCRIPTION  => 'Физическая память',
+            CAPACITY     => '8192',
+            MEMORYCORRECTION => 'None',
         }
     ]
 );
