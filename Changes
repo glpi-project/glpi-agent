@@ -52,6 +52,8 @@ collect:
 * With Glpi-Inventory plugin >= v1.6.9, we can submit multiple registry values one by one
 * New feature: Osquery collect depending on osqueryi command and updated glpi-inventory
   plugin
+* fix #1276: Fix task dying on "Not a HASH reference" error with recent glpi-inventory
+  plugin
 
 packaging:
 * Support rpm packaging signing

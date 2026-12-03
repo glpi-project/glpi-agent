@@ -223,7 +223,7 @@ JOB:
                filename => sprintf('collect_%s_%s.js', $job->{uuid}, $cpt),
                args     => $result
             );
-            $token = $answer && exists($answer->{token}) ? $answer->{token} : '';
+            $token = ref($answer) eq 'HASH' && exists($answer->{token}) ? $answer->{token} : '';
             $cpt--;
 
             # Handle CSRF access denied
