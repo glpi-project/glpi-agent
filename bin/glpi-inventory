@@ -124,8 +124,7 @@ glpi-inventory [options]
     --required-category=CATEGORY   list of category required even when generating a partial inventory
     --credentials                  set credentials to support database inventory
     -t --tag=TAG                   mark the machine with given tag
-    --backend-collect-timeout=TIME timeout for inventory modules
-                                     execution (30)
+    --backend-collect-timeout=TIME timeout for inventory modules execution (180)
     --glpi-version=VERSION         set targeted glpi version to enable supported features
     --itemtype=TYPE                set asset type for target supporting genericity like GLPI 11+
     --additional-content=FILE      additional inventory content file
