@@ -23,7 +23,8 @@ sub doInventory {
     my (@gateways, @dns);
 
     foreach my $interface (_getInterfaces(
-        glpi12_support => $inventory->supportsGlpiVersion('12.0.0')
+        glpi12_support => $inventory->supportsGlpiVersion('12.0.0'),
+        glpi13_support => $inventory->supportsGlpiVersion('13.0.0')
     )) {
         push @gateways, $interface->{IPGATEWAY}
             if $interface->{IPGATEWAY};
@@ -51,7 +52,9 @@ sub doInventory {
 sub _getInterfaces {
     my (%params) = @_;
 
-    my @interfaces = getInterfaces()
+    my @interfaces = getInterfaces(
+        use_connection_name => $params{glpi13_support} ? 1 : 0
+    )
         or return;
 
     my %statistics;
@@ -126,7 +129,11 @@ sub _getInterfaces {
                 $lookup_name .= ' _' . $model_count if $model_count > 1;
             }
 
-            if (my $stat = ($lookup_name ? $statistics{$lookup_name} : undef) || $statistics{$interface->{MODEL}} || $statistics{$interface->{DESCRIPTION}}) {
+            if (my $stat = ($lookup_name ? $statistics{$lookup_name} : undef)
+                || ($interface->{MODEL} ? $statistics{$interface->{MODEL}} : undef)
+                || ($interface->{connection_name} ? $statistics{$interface->{connection_name}} : undef)
+                || ($interface->{DESCRIPTION} ? $statistics{$interface->{DESCRIPTION}} : undef)
+            ) {
                 # getInterfaces() duplicates adapters in the array if they have multiple IP addresses.
                 # We track them by MAC and DESCRIPTION so we only inject one block of stats per physical card.
                 my $seen_key = "seen_" . ($interface->{MACADDR} || '') . "_" . ($interface->{DESCRIPTION} || '');
@@ -139,6 +146,8 @@ sub _getInterfaces {
                 }
             }
         }
+
+        delete $interface->{connection_name};
     }
 
     return @interfaces;

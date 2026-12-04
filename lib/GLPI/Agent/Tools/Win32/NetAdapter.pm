@@ -18,6 +18,8 @@ sub new {
     $self->{_config} = $params{configurations}[$self->_getObjectIndex()]
         or return;
 
+    $self->{_use_connection_name} = $params{use_connection_name} // 1;
+
     return unless $self->_getPNPDeviceID();
 
     return $self;
@@ -52,6 +54,11 @@ sub getBaseInterface {
     $interface->{GUID}      = $self->_getGUID() if $self->_getGUID();
     $interface->{DNSDomain} = $self->{_config}->{DNSDomain} if $self->{_config}->{DNSDomain};
     $interface->{SPEED}     = int($self->{Speed} / 1_000_000) if $self->{Speed};
+
+    if (!$self->{_use_connection_name}) {
+        my $connectionName = $self->_getConnectionName();
+        $interface->{connection_name} = $connectionName if $connectionName;
+    }
 
     if ($self->{InterfaceType}) {
         # Interface type as defined by the Internet Assigned Names Authority (IANA)
@@ -216,8 +223,10 @@ sub _getConnectionName {
 sub _getDescription {
     my ($self) = @_;
 
-    my $connectionName = $self->_getConnectionName();
-    return $connectionName if $connectionName;
+    if ($self->{_use_connection_name}) {
+        my $connectionName = $self->_getConnectionName();
+        return $connectionName if $connectionName;
+    }
 
     return $self->_getHardwareDescription();
 }

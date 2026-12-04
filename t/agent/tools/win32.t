@@ -755,7 +755,7 @@ my %regval_tests = (
 my $win32_only_test_count = 7;
 
 plan tests =>
-    (scalar keys %tests) + $win32_only_test_count +
+    (scalar keys %tests) + 1 + $win32_only_test_count +
     (scalar keys %regkey_tests) + (scalar keys %regval_tests);
 
 GLPI::Agent::Tools::Win32->require();
@@ -784,6 +784,27 @@ foreach my $test (keys %tests) {
         print STDERR "====\nCURRENT RESULTS: ", $dumper->Dump();
     }
 }
+
+$module->mock(
+    'getWMIObjects',
+    mockGetWMIObjects('loadbalance')
+);
+my @legacy_interfaces = getInterfaces(use_connection_name => 0);
+my @expected_loadbalance = map { +{ %{$_} } } @{$tests{loadbalance}};
+my @legacy_loadbalance = (
+    [ 'Broadcom NetXtreme Gigabit Ethernet',          'Ethernet' ],
+    [ 'Broadcom NetXtreme Gigabit Ethernet #2',       'Ethernet 2' ],
+    [ 'Microsoft Network Adapter Multiplexor Driver', 'LoadBalance' ],
+);
+for my $i (0 .. $#expected_loadbalance) {
+    $expected_loadbalance[$i]->{DESCRIPTION}     = $legacy_loadbalance[$i][0];
+    $expected_loadbalance[$i]->{connection_name} = $legacy_loadbalance[$i][1];
+}
+cmp_deeply(
+    \@legacy_interfaces,
+    \@expected_loadbalance,
+    'loadbalance sample with use_connection_name => 0'
+);
 
 SKIP: {
     skip 'Avoid windows-emulation based tests on win32',
