@@ -38,6 +38,8 @@ netdiscovery/netinventory:
   devices.
 * Use system defined outlet name as plug name for RNX & Raritan PDUs and report user
   defined outlet name as plug custom name
+* fix #1277: Fix SNMPv3 context not reset after context switching, hiding components
+  inventory
 
 deploy:
 * p2p support optimization: Refacto to transform findPeers() to return as quickly

@@ -222,7 +222,9 @@ sub reset_original_context {
     if ($self->{session}->version() == SNMP_VERSION_3) {
         my $original_context = delete $self->{_original_context};
         if (empty($original_context)) {
-            delete $self->{context};
+            # Context must be defined to be reset in SNMPv3 session and an empty
+            # string means using the default context, see Net::SNMP documentation
+            $self->{context} = "";
         } else {
             $self->{context} = $original_context;
         }
