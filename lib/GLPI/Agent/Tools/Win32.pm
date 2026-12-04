@@ -660,8 +660,9 @@ sub getInterfaces {
 
     foreach my $wmiNetAdapter (@networkAdapter) {
         my $netAdapter = GLPI::Agent::Tools::Win32::NetAdapter->new(
-            WMI             => $wmiNetAdapter,
-            configurations  => \@configurations
+            WMI                 => $wmiNetAdapter,
+            configurations      => \@configurations,
+            use_connection_name => $params{use_connection_name}
         ) or next;
 
         push @interfaces, $netAdapter->getInterfaces();

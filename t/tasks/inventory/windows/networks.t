@@ -102,7 +102,7 @@ my $plan = 1;
 foreach my $test (keys %tests) {
     $plan += scalar (keys %{$tests{$test}});
 }
-$plan += scalar(keys %network_ports_tests) * 2;
+$plan += scalar(keys %network_ports_tests) * 4;
 plan tests => $plan;
 
 foreach my $test (keys %tests) {
@@ -144,7 +144,8 @@ foreach my $test (keys %network_ports_tests) {
     );
 
     my @ports = GLPI::Agent::Task::Inventory::Win32::Networks::_getInterfaces(
-        glpi12_support => 1
+        glpi12_support => 1,
+        glpi13_support => 1
     );
 
     # The returned ports contain dns and GUID which are cleaned up by doInventory.
@@ -162,7 +163,7 @@ foreach my $test (keys %network_ports_tests) {
     );
 
     # Prove we don't break expected inventory format
-    my $inventory = GLPI::Agent::Inventory->new(glpi => '12.0.0');
+    my $inventory = GLPI::Agent::Inventory->new(glpi => '13.0.0');
     lives_ok {
         foreach my $port (@ports) {
             $inventory->addEntry(
@@ -171,4 +172,41 @@ foreach my $test (keys %network_ports_tests) {
             );
         }
     } "addEntry does not throw exceptions for $test ports";
+
+    my @legacy_ports = GLPI::Agent::Task::Inventory::Win32::Networks::_getInterfaces(
+        glpi12_support => 1,
+        glpi13_support => 0
+    );
+
+    foreach my $port (@legacy_ports) {
+        delete $port->{dns};
+        delete $port->{DNSDomain};
+        delete $port->{GUID};
+    }
+
+    my @expected_legacy = map { +{ %{$_} } } @{$network_ports_tests{$test}};
+    my @legacy_descriptions = (
+        'Broadcom NetXtreme Gigabit Ethernet',
+        'Broadcom NetXtreme Gigabit Ethernet #2',
+        'Microsoft Network Adapter Multiplexor Driver',
+    );
+    for my $i (0 .. $#expected_legacy) {
+        $expected_legacy[$i]->{DESCRIPTION} = $legacy_descriptions[$i];
+    }
+
+    cmp_deeply(
+        \@legacy_ports,
+        \@expected_legacy,
+        "$test sample NETWORKS keeps hardware description before GLPI 13"
+    );
+
+    my $legacy_inventory = GLPI::Agent::Inventory->new(glpi => '12.0.0');
+    lives_ok {
+        foreach my $port (@legacy_ports) {
+            $legacy_inventory->addEntry(
+                section => 'NETWORKS',
+                entry   => $port
+            );
+        }
+    } "addEntry does not throw exceptions for $test legacy ports";
 }
