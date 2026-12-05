@@ -64,6 +64,7 @@ our @EXPORT = qw(
     getRegistryValue
     getRegistryKey
     getRegistryKeyValue
+    getPciSlot
     getWMIObjects
     getLocalCodepage
     runCommand
@@ -585,6 +586,23 @@ sub runPowerShell {
         command => "powershell -NonInteractive -ExecutionPolicy Unrestricted -File $file",
         %params
     );
+}
+
+sub getPciSlot {
+    my ($pnp_id) = @_;
+
+    return unless defined($pnp_id) && $pnp_id =~ /^PCI\\/i;
+    $pnp_id =~ s{\\+}{/}g;
+    my $key = getRegistryKey(
+        path     => "HKEY_LOCAL_MACHINE/SYSTEM/CurrentControlSet/Enum/$pnp_id",
+        required => [ qw/LocationInformation/ ]
+    );
+    my $location = $key && $key->{'/LocationInformation'};
+    return unless $location;
+    return unless $location =~ /\((\d+),\s*(\d+),\s*(\d+)\)$/
+        || $location =~ /PCI bus (\d+),\s*device (\d+),\s*function (\d+)/i;
+
+    return sprintf('%02x:%02x.%x', $1, $2, $3);
 }
 
 sub getInterfaces {

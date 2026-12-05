@@ -100,7 +100,15 @@ sub _getInterfaces {
     ) if grep { $_->{PNPDEVICEID}} @interfaces;
 
     my %model_counts;
+    my %pci_slots;
     foreach my $interface (@interfaces) {
+        my $pnp_id = $interface->{PNPDEVICEID};
+        if (defined($pnp_id) && $pnp_id =~ /^PCI\\/i) {
+            my $key = lc($pnp_id);
+            $pci_slots{$key} = getPciSlot($pnp_id) unless exists($pci_slots{$key});
+            $interface->{PCISLOT} = $pci_slots{$key} if defined($pci_slots{$key});
+        }
+
         if ($interface->{PNPDEVICEID} && $interface->{PNPDEVICEID} =~ /^BTH/i) {
             my $parentInfo = getBluetoothParentInfo($interface->{PNPDEVICEID});
             if ($parentInfo) {
