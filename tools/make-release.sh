@@ -166,7 +166,7 @@ perl -Itools -MChangelog -e '
         Inventory NetDiscovery NetInventory Collect ESX Deploy WakeOnLan RemoteInventory
     );
     my @plugins = qw(
-        ToolBox BasicAuthentication Proxy SSL Test
+        ToolBox BasicAuthentication Proxy SSL Inventory Test
     );
     my $count = 0;
     my $Changes = Changelog->new( file => "Changes" );
