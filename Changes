@@ -24,6 +24,8 @@ inventory:
 * fix #1272: Wrong network interfaces inventory under docker
 * fix #1251: Updated ARM cpus inventory on linux
 * Updated windows memory inventory while falling back on WMI requests
+* Updated pci.ids to 2026.12.14 version
+* Updated usb.ids to 2026.11.25 version
 
 remoteinventory:
 * Support opening commands passed by array ref
@@ -40,6 +42,7 @@ netdiscovery/netinventory:
   defined outlet name as plug custom name
 * fix #1277: Fix SNMPv3 context not reset after context switching, hiding components
   inventory
+* Updated sysobject.ids
 
 deploy:
 * p2p support optimization: Refacto to transform findPeers() to return as quickly
