@@ -184,7 +184,48 @@ sub urlMatch {}
 
 sub handle {}
 
-sub timer_event {}
+# Must be called using SUPER::timer_event() if rate limitation is supported in the plugin
+sub timer_event {
+    my ($self) = @_;
+
+    return unless defined($self->{_rate_limitation});
+
+    my $now = time;
+    my $maxrate_period = $self->config('maxrate_period') || 3600;
+    my $expired = $now - $maxrate_period;
+
+    # Clean up out-dated entries for each ip
+    my @ips = keys(%{$self->{_rate_limitation}});
+    my $not_expired = scalar(@ips);
+    my $oldest = $now;
+    foreach my $ip (@ips) {
+        my $tries = $self->{_rate_limitation}->{$ip};
+        my $count = scalar(@{$tries});
+        while ($count && $tries->[0] < $expired) {
+            shift @{$tries};
+            $count--;
+        }
+        # Check if oldest connection before scanning next ip
+        if ($count) {
+            $oldest = $tries->[0] if $tries->[0] < $oldest;
+            next;
+        }
+        # Delete ip with all past connections expired
+        delete $self->{_rate_limitation}->{$ip};
+        $not_expired--;
+    }
+
+    # Remove _rate_limitation key on no more concerned ip
+    delete $self->{_rate_limitation} unless $not_expired;
+
+    # Still return on no more concerned ip or too far expiration so the system fallbacks
+    # on the 1 minute expiration. It can be reset to 10 seconds in case of plugin activity.
+    my $oldest_expiration = $oldest + $maxrate_period + 5;
+    return unless $not_expired && $oldest_expiration < $now + 60;
+
+    # Return expiration time to exclude oldest found connection
+    return $oldest_expiration;
+}
 
 sub rate_limited {
     my ($self, $clientIp) = @_;

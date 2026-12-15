@@ -58,6 +58,15 @@ collect:
 * fix #1276: Fix task dying on "Not a HASH reference" error with recent glpi-inventory
   plugin
 
+proxy-server-plugin:
+* Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+
+inventory-server-plugin:
+* Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+
+basic-authentication-server-plugin:
+* Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+
 packaging:
 * Support rpm packaging signing
 * Update MacOSX packages to use:

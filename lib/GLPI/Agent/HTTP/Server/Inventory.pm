@@ -227,7 +227,16 @@ sub handle {
 
 sub timer_event {
     my ($self) = @_;
-    return $self->{target} && $self->{target}->keep_sessions();
+
+    # Support time limitation structure cleanup
+    my $rate_limitation_expiration = $self->SUPER::timer_event() // 0;
+
+    # Handle session expiration
+    my $session_expiration = $self->{target} ? $self->{target}->keep_sessions() : 0;
+
+    return $rate_limitation_expiration unless $session_expiration;
+    return $session_expiration unless $rate_limitation_expiration;
+    return $session_expiration < $rate_limitation_expiration ? $session_expiration : $rate_limitation_expiration;
 }
 
 1;
