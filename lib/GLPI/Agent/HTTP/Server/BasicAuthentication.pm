@@ -10,7 +10,7 @@ use MIME::Base64;
 # Authentication should be passed before other plugins
 use constant priority => 100;
 
-our $VERSION = "1.0";
+our $VERSION = "1.1";
 
 sub urlMatch {
     my ($self, $path) = @_;

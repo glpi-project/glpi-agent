@@ -11,7 +11,7 @@ use GLPI::Agent::Tools;
 use GLPI::Agent::Task::Inventory;
 use GLPI::Agent::Target::Listener;
 
-our $VERSION = "1.1";
+our $VERSION = "1.2";
 
 sub urlMatch {
     my ($self, $path) = @_;
