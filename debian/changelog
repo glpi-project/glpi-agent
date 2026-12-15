@@ -1,3 +1,9 @@
+glpi-agent (1:1.22-1) unstable; urgency=medium
+
+  * New upstream release 1.22
+
+ -- Guillaume Bougard <gbougard@teclib.com>  Tue, 15 Dec 2026 12:27:04 +0100
+
 glpi-agent (1:1.21-1) unstable; urgency=medium
 
   * New upstream release 1.21
