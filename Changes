@@ -2,7 +2,7 @@ Revision history for GLPI agent
 
 Warning for developers: Don't change/remove any entry which doesn't concern your code
 
-1.22 not yet released
+1.22 Tue, 15 Dec 2026
 
 core:
 * fix #1205: Fix "Win32::API::Call: parameter 2 buffer overflow" possible error when
@@ -26,10 +26,12 @@ inventory:
 * Updated windows memory inventory while falling back on WMI requests
 * Updated pci.ids to 2026.12.14 version
 * Updated usb.ids to 2026.11.25 version
+* Bump Inventory task version to 1.29
 
 remoteinventory:
 * Support opening commands passed by array ref
 * fix #1258: Fix remote registry parsing support and optimize it for LicenseInfo inventory
+* Bump RemoteInventory task version to 1.12
 
 netdiscovery/netinventory:
 * fix #1253: Updated Brocade devices support
@@ -43,12 +45,15 @@ netdiscovery/netinventory:
 * fix #1277: Fix SNMPv3 context not reset after context switching, hiding components
   inventory
 * Updated sysobject.ids
+* Bump NetDiscovery task version to 8.2
+* Bump NetInventory task version to 8.2
 
 deploy:
 * p2p support optimization: Refacto to transform findPeers() to return as quickly
   as possible with a limited number of available peers. The method is also callable
   again to obtain new possible peers when previous don't have requested file parts.
   This should reduce a lot the duration of peer discovery phase for most peers.
+* Bump Deploy task version to 3.9
 
 collect:
 * New features:
@@ -60,15 +65,19 @@ collect:
   plugin
 * fix #1276: Fix task dying on "Not a HASH reference" error with recent glpi-inventory
   plugin
+* Bump Collect task version to 3.2
 
 proxy-server-plugin:
 * Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+* Bump Proxy plugin version to 3.3
 
 inventory-server-plugin:
 * Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+* Bump Inventory plugin version to 1.2
 
 basic-authentication-server-plugin:
 * Security Advisory GHSA-j4f6-7j59-f53g: Schedule maxrate control memory cleanup
+* Bump BasicAuthentication plugin version to 1.1
 
 packaging:
 * Support rpm packaging signing
