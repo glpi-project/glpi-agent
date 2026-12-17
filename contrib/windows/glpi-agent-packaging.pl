@@ -757,6 +757,8 @@ sub _validate_wxs {
         logfacility
         remote-scheduling
     );
+    # Remove when the MSI exposes the Deploy signing key.
+    $not_in_windows{'deploy-public-key'} = 1;
 
     my $cfg_module;
     open $cfg_module, "<", "lib/GLPI/Agent/Config.pm"
