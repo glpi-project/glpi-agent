@@ -4,6 +4,10 @@ Warning for developers: Don't change/remove any entry which doesn't concern your
 
 1.23 not yet released
 
+packaging:
+* Update Windows packaging to use:
+  - msys2-base 20261216
+
 1.22 Tue, 15 Dec 2026
 
 core:
