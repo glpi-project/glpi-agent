@@ -38,7 +38,7 @@ my %fields = (
                              VOLTAGE REAL_CAPACITY/ ],
     CONTROLLERS      => [ qw/CAPTION DRIVER NAME MANUFACTURER PCICLASS VENDORID
                              SERIAL MODEL
-                             PRODUCTID PCISUBSYSTEMID PCISLOT TYPE REV/ ],
+                             PRODUCTID PCISUBSYSTEMID PCISLOT PNPDEVICEID TYPE REV/ ],
     CPUS             => [ qw/CACHE CORE DESCRIPTION MANUFACTURER NAME THREAD
                              SERIAL STEPPING FAMILYNAME FAMILYNUMBER MODEL
                              SPEED ID EXTERNAL_CLOCK ARCH CORECOUNT/ ],

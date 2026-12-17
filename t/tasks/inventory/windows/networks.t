@@ -102,7 +102,7 @@ my $plan = 1;
 foreach my $test (keys %tests) {
     $plan += scalar (keys %{$tests{$test}});
 }
-$plan += scalar(keys %network_ports_tests) * 2;
+$plan += scalar(keys %network_ports_tests) * 3;
 plan tests => $plan;
 
 foreach my $test (keys %tests) {
@@ -122,11 +122,8 @@ foreach my $test (keys %tests) {
 my $win32_module = Test::MockModule->new('GLPI::Agent::Tools::Win32');
 my $net_module = Test::MockModule->new('GLPI::Agent::Task::Inventory::Win32::Networks');
 
-# Mock getRegistryKey to just return nothing, so getInterfaces skips vpn enumeration
-$win32_module->mock(
-    'getRegistryKey',
-    sub { return {}; }
-);
+# The WMI capture has no accompanying registry dump.
+$win32_module->mock('getRegistryKey', sub { return {}; });
 
 foreach my $test (keys %network_ports_tests) {
 
@@ -160,6 +157,8 @@ foreach my $test (keys %network_ports_tests) {
         $network_ports_tests{$test},
         "$test sample NETWORKS matches expected counters"
     );
+
+    ok(!(grep { exists $_->{PCISLOT} } @ports), "$test sample omits unreported PCI locations");
 
     # Prove we don't break expected inventory format
     my $inventory = GLPI::Agent::Inventory->new(glpi => '12.0.0');

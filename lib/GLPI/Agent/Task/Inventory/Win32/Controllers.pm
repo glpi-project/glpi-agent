@@ -44,41 +44,31 @@ sub _getControllers {
 
     foreach my $controller (_getControllersFromWMI(@_)) {
 
-        if ($controller->{deviceid} =~ /PCI\\VEN_(\S{4})&DEV_(\S{4})/) {
-            $controller->{VENDORID} = lc($1);
-            $controller->{PRODUCTID} = lc($2);
-        }
+        my $device_path = delete $controller->{deviceid} || '';
+        $device_path =~ s{\\+}{\\}g;
+        next unless $device_path =~ /^PCI\\VEN_([0-9a-f]{4})&DEV_([0-9a-f]{4})/i;
 
-        if ($controller->{deviceid} =~ /&SUBSYS_(\S{4})(\S{4})/) {
+        $controller->{VENDORID}  = lc($1);
+        $controller->{PRODUCTID} = lc($2);
+
+        if ($device_path =~ /&SUBSYS_([0-9a-f]{4})([0-9a-f]{4})/i) {
             $controller->{PCISUBSYSTEMID} = lc($2 . ':' . $1);
         }
 
-        # only devices with a PCIID sounds resonable
-        next unless $controller->{VENDORID} && $controller->{PRODUCTID};
+        # Different devices can share vendor and product IDs.
+        my $instance_id = $device_path =~ /^PCI\\[^\\]+\\[^\\]+$/i ? $device_path : undef;
+        my $key = defined($instance_id) ? lc($instance_id) : lc($device_path);
+        next if $seen{$key}++;
 
-        # avoid duplicates
-        next if $seen{$controller->{VENDORID}}->{$controller->{PRODUCTID}}++;
-
-        if ($controller->{deviceid}) {
-            my $pnp_id = $controller->{deviceid};
-            $pnp_id =~ s{\\}{/}g;
-            my $enum_key = getRegistryKey(
-                path     => "HKEY_LOCAL_MACHINE/SYSTEM/CurrentControlSet/Enum/$pnp_id",
-                required => [ qw/LocationInformation/ ]
-            );
-            if ($enum_key && $enum_key->{"/LocationInformation"}) {
-                my $loc = $enum_key->{"/LocationInformation"};
-                if ($loc =~ /\((\d+),\s*(\d+),\s*(\d+)\)$/ || $loc =~ /PCI bus (\d+),\s*device (\d+),\s*function (\d+)/i) {
-                    $controller->{PCISLOT} = sprintf("%02x:%02x.%x", $1, $2, $3);
-                }
-            }
+        if (defined($instance_id)) {
+            $controller->{PNPDEVICEID} = $instance_id;
+            my $slot = getPciSlot($instance_id);
+            $controller->{PCISLOT} = $slot if defined($slot);
         }
-
-        delete $controller->{deviceid};
 
         my $vendor_id    = lc($controller->{VENDORID});
         my $device_id    = lc($controller->{PRODUCTID});
-        my $subdevice_id = lc($controller->{PCISUBSYSTEMID});
+        my $subdevice_id = lc($controller->{PCISUBSYSTEMID} || '');
 
         my $vendor = getPCIDeviceVendor(id => $vendor_id, @_);
         if ($vendor) {
