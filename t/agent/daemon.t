@@ -5,6 +5,8 @@ use warnings;
 use lib 't/lib';
 
 use English qw(-no_match_vars);
+use File::Temp qw(tempdir);
+use POSIX qw(_exit);
 use Test::Deep;
 use Test::More;
 
@@ -13,7 +15,7 @@ use GLPI::Agent::Config;
 use GLPI::Agent::Logger;
 use GLPI::Agent::Daemon;
 
-plan tests => 11;
+plan tests => 14;
 
 my $agent = GLPI::Agent::Daemon->new(
     libdir  => './lib'
@@ -85,4 +87,42 @@ SKIP: {
     $agent->reinit();
     # must have default value which is initial value
     ok ($agent->{config}->{$testKey} eq $keyInitialValue);
+}
+
+SKIP: {
+    skip ('forked processes are emulated by threads on Windows', 3)
+        if $OSNAME eq 'MSWin32';
+
+    # A task dying in its forked process must not let that process go back to
+    # the daemon loop, or the parent would wait for it forever
+    my $test_pid = $PID;
+    my $started  = tempdir(CLEANUP => 1) . '/started';
+    my $escaped  = $started . '-escaped';
+    my $touch    = sub { open(my $fh, '>', $_[0]) or _exit(1); close($fh); };
+
+    no warnings qw(redefine once);
+    local *GLPI::Agent::Daemon::runTaskReal = sub {
+        $touch->($started);
+        die "task failure\n";
+    };
+
+    my ($target) = $agent->getTargets();
+    my $completed = eval {
+        local $SIG{ALRM} = sub { die "timeout\n" };
+        alarm 20;
+        $agent->runTask($target, 'Inventory');
+        alarm 0;
+        1;
+    };
+    my $error = $EVAL_ERROR;
+
+    # Only the forked process can be there with another pid
+    if ($PID != $test_pid) {
+        $touch->($escaped);
+        _exit(0);
+    }
+
+    ok ($completed, "runTask() returned after task failure") or diag($error);
+    ok (-e $started, "task was started in a forked process");
+    ok (! -e $escaped, "forked process exited after task failure");
 }
