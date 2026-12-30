@@ -491,6 +491,7 @@ sub getInfoFromSmartctl {
         'user capacity'    => qr/([\d\.\,\s]+(?:\w+)?)/,
         'device model'     => qr/([\w\s\-]+)/,
         'firmware version' => qr/(\S+)/,
+        'serial number'    => qr/^(\S+)/,
         'lu wwn device id' => qr/((?:0x)?[[:xdigit:]\h]+)/,
     };
 
