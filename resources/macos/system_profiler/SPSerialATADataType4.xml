@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>_items</key>
+		<array>
+			<dict>
+				<key>_name</key>
+				<string>Generic AHCI</string>
+				<key>_items</key>
+				<array>
+					<dict>
+						<key>_name</key>
+						<string>ST1000DM003</string>
+						<key>bsd_name</key>
+						<string>disk0</string>
+						<key>device_model</key>
+						<string>ST1000DM003</string>
+						<key>device_revision</key>
+						<string>1.0</string>
+						<key>device_serial</key>
+						<string>Z1D00001</string>
+						<key>partition_map_type</key>
+						<string>guid_partition_map_type</string>
+						<key>size_in_bytes</key>
+						<integer>1000204886016</integer>
+					</dict>
+					<dict>
+						<key>_name</key>
+						<string>ST1000DM003</string>
+						<key>bsd_name</key>
+						<string>disk1</string>
+						<key>device_model</key>
+						<string>ST1000DM003</string>
+						<key>device_revision</key>
+						<string>1.0</string>
+						<key>device_serial</key>
+						<string>Z1D00002</string>
+						<key>partition_map_type</key>
+						<string>guid_partition_map_type</string>
+						<key>size_in_bytes</key>
+						<integer>1000204886016</integer>
+					</dict>
+					<dict>
+						<key>_name</key>
+						<string>Drobo (5N</string>
+						<key>bsd_name</key>
+						<string>disk2</string>
+						<key>device_model</key>
+						<string>Drobo (5N</string>
+						<key>device_revision</key>
+						<string>1.0</string>
+						<key>device_serial</key>
+						<string>DRB00001</string>
+						<key>partition_map_type</key>
+						<string>guid_partition_map_type</string>
+						<key>size_in_bytes</key>
+						<integer>1000204886016</integer>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>
+</plist>

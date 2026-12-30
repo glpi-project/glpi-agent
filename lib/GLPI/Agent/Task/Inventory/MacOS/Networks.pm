@@ -53,7 +53,7 @@ sub _getInterfaces {
 
     my $interfaces = _parseIfconfig(
         command     => '/sbin/ifconfig -a',
-        netsetup    => _parseNetworkSetup(%params),
+        netsetup    => scalar(_parseNetworkSetup(%params)),
         %params
     );
 

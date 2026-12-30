@@ -62,9 +62,7 @@ sub _getNVMeStorages {
 
         _setDiskSize($hash, $storage);
 
-        # Cleanup manufacturer from model
-        $storage->{MODEL} =~ s/\s*$storage->{MANUFACTURER}\s*//i
-            if $storage->{MODEL};
+        _cleanupModel($storage);
 
         push @storages, _sanitizedHash($storage);
     }
@@ -99,9 +97,7 @@ sub _getSerialATAStorages {
 
         _setDiskSize($hash, $storage);
 
-        # Cleanup manufacturer from model
-        $storage->{MODEL} =~ s/\s*$storage->{MANUFACTURER}\s*//i
-            if $storage->{MODEL};
+        _cleanupModel($storage);
 
         push @storages, _sanitizedHash($storage);
     }
@@ -133,9 +129,7 @@ sub _getDiscBurningStorages {
 
         _setDiskSize($hash, $storage);
 
-        # Cleanup manufacturer from model
-        $storage->{MODEL} =~ s/\s*$storage->{MANUFACTURER}\s*//i
-            if $storage->{MODEL};
+        _cleanupModel($storage);
 
         push @storages, _sanitizedHash($storage);
     }
@@ -195,12 +189,13 @@ sub _getUSBStorages {
     my @storages = ();
     foreach my $name (sort keys %{$infos->{storages}}) {
         my $hash = $infos->{storages}->{$name};
-        unless ($hash->{bsn_name} && $hash->{bsd_name} =~ /^disk/) {
-            next if $hash->{_name} eq 'Mass Storage Device';
-            next if $hash->{_name} =~ /keyboard|controller|IR Receiver|built-in|hub|mouse|tablet|usb(?:\d+)?bus/i;
-            next if ($hash->{'Built-in_Device'} && $hash->{'Built-in_Device'} eq 'Yes');
-            next if ($hash->{iocontent} || $hash->{file_system} || $hash->{mount_point}) && !$hash->{partition_map_type};
-        }
+        next if $hash->{_name} eq 'Mass Storage Device';
+        next if $hash->{_name} =~ /controller|built-in|usb(?:\d+)?bus/i;
+        # A disk name can match a filtered device name, like "USB Hub Drive"
+        next if $hash->{_name} =~ /keyboard|IR Receiver|hub|mouse|tablet/i
+            && !($hash->{bsd_name} && $hash->{bsd_name} =~ /^disk\d+$/);
+        next if ($hash->{'Built-in_Device'} && $hash->{'Built-in_Device'} eq 'Yes');
+        next if ($hash->{iocontent} || $hash->{file_system} || $hash->{mount_point}) && !$hash->{partition_map_type};
         my $storage = {
             NAME         => $hash->{bsd_name} || $hash->{_name},
             TYPE         => 'Disk drive',
@@ -221,6 +216,17 @@ sub _getUSBStorages {
     }
 
     return @storages;
+}
+
+sub _cleanupModel {
+    my ($storage) = @_;
+
+    return if empty($storage->{MODEL}) || empty($storage->{MANUFACTURER});
+
+    # Cleanup manufacturer from model, but keep model if nothing else remains
+    my $model = $storage->{MODEL};
+    $model =~ s/\s*\Q$storage->{MANUFACTURER}\E\s*//i;
+    $storage->{MODEL} = $model unless empty($model);
 }
 
 sub _setDiskSize {

@@ -28,6 +28,20 @@ my $tests = [
     },
     {
         launchctl    => {
+            value => 8116,
+            file  => 'launctl_list.txt'
+        },
+        procinfo     => {
+            value => 1,
+            file  => 'procinfo.txt'
+        },
+        defaultsRead => {
+            value => 'on',
+            file => 'defaults_read_preferences_com_alf_globalstate_block_all.txt'
+        }
+    },
+    {
+        launchctl    => {
             value => undef,
             file  => 'launctl_list_unloaded.txt'
         },

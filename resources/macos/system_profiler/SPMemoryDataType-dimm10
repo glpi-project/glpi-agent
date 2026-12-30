@@ -1,0 +1,27 @@
+Memory:
+
+    Memory Slots:
+
+      ECC: Enabled
+      Upgradeable Memory: Yes
+
+        DIMM1:
+
+          Size: 8 GB
+          Type: DDR4
+          Speed: 2933 MHz
+          Status: OK
+          Manufacturer: Hynix
+          Part Number: HMA81GR7CJR8N-WM
+          Serial Number: 0x11111111
+
+        DIMM10:
+
+          Size: 8 GB
+          Type: DDR4
+          Speed: 2933 MHz
+          Status: OK
+          Manufacturer: Hynix
+          Part Number: HMA81GR7CJR8N-WM
+          Serial Number: 0x22222222
+

@@ -49,7 +49,7 @@ my %testsSerialATA = (
             MANUFACTURER => 'VBOX CD-ROM',
             INTERFACE    => 'SATA',
             SERIAL       => 'VB1-1a2b3c4d',
-            MODEL        => '',
+            MODEL        => 'VBOX CD-ROM',
             FIRMWARE     => '1.0',
             TYPE         => 'Disk drive',
             DESCRIPTION  => 'VBOX CD-ROM'
@@ -59,14 +59,50 @@ my %testsSerialATA = (
             MANUFACTURER => 'VBOX HARDDISK',
             INTERFACE    => 'SATA',
             SERIAL       => 'VB52cb5022-c69e4cc4',
-            MODEL        => '',
+            MODEL        => 'VBOX HARDDISK',
             FIRMWARE     => '1.0',
             DISKSIZE     => 40000,
             TYPE         => 'Disk drive',
             DESCRIPTION  => 'VBOX HARDDISK'
         }
     ],
-    'macbook-SPSerialATADataType.xml' => []
+    'macbook-SPSerialATADataType.xml' => [],
+    'SPSerialATADataType4.xml' => [
+        # Same model twice and an unknown manufacturer with a regexp special char
+        {
+            NAME         => 'disk0',
+            MANUFACTURER => 'Seagate',
+            TYPE         => 'Disk drive',
+            INTERFACE    => 'SATA',
+            SERIAL       => 'Z1D00001',
+            MODEL        => 'ST1000DM003',
+            FIRMWARE     => '1.0',
+            DISKSIZE     => 953869,
+            DESCRIPTION  => 'ST1000DM003',
+        },
+        {
+            NAME         => 'disk1',
+            MANUFACTURER => 'Seagate',
+            TYPE         => 'Disk drive',
+            INTERFACE    => 'SATA',
+            SERIAL       => 'Z1D00002',
+            MODEL        => 'ST1000DM003',
+            FIRMWARE     => '1.0',
+            DISKSIZE     => 953869,
+            DESCRIPTION  => 'ST1000DM003',
+        },
+        {
+            NAME         => 'disk2',
+            MANUFACTURER => 'Drobo (5N',
+            TYPE         => 'Disk drive',
+            INTERFACE    => 'SATA',
+            SERIAL       => 'DRB00001',
+            MODEL        => 'Drobo (5N',
+            FIRMWARE     => '1.0',
+            DISKSIZE     => 953869,
+            DESCRIPTION  => 'Drobo (5N',
+        },
+    ],
 );
 
 my %testsNVMe = (
@@ -266,7 +302,18 @@ my %testsUSBStorage = (
         }
     ],
     'SPUSBDataType4.xml' => [],
-    'macbook-SPUSBDataType.xml' => []
+    'macbook-SPUSBDataType.xml' => [],
+    'SPUSBDataType5.xml' => [
+        # Media name matching one of the filtered device names
+        {
+            NAME         => 'disk4',
+            TYPE         => 'Disk drive',
+            INTERFACE    => 'USB',
+            DESCRIPTION  => 'SanDisk USB Hub Drive',
+            DISKSIZE     => 61057,
+            MODEL        => 'SanDisk USB Hub Drive',
+        },
+    ],
 );
 
 my %testsFireWireStorage = (

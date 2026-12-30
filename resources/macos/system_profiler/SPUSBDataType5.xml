@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>_items</key>
+		<array>
+			<dict>
+				<key>_name</key>
+				<string>USB31Bus</string>
+				<key>_items</key>
+				<array>
+					<dict>
+						<key>_name</key>
+						<string>SanDisk USB Hub Drive</string>
+						<key>bsd_name</key>
+						<string>disk4</string>
+						<key>size_in_bytes</key>
+						<integer>64023257088</integer>
+						<key>_items</key>
+						<array>
+							<dict>
+								<key>_name</key>
+								<string>BACKUP</string>
+								<key>bsd_name</key>
+								<string>disk4s1</string>
+								<key>file_system</key>
+								<string>ExFAT</string>
+								<key>iocontent</key>
+								<string>Windows_NTFS</string>
+								<key>size_in_bytes</key>
+								<integer>64022183936</integer>
+							</dict>
+						</array>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
+</array>
+</plist>

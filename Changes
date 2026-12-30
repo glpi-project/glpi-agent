@@ -13,6 +13,13 @@ inventory:
 * Fix IPv6 mask and subnet for prefix length greater than 99 on linux
 * Prefer default route without metric when looking for default gateway on linux
 * Report one cpu by socket on linux ARM platforms
+* Fix printers inventory on MacOSX
+* Fix total memory and memory slot number above 9 on MacOSX
+* Fix storages inventory on MacOSX: keep disks sharing the same name, don't fail on
+  manufacturer including special characters, don't empty model and don't skip usb disk
+  when its name matches a filtered device name
+* Fix firewall status on MacOSX when all incoming connections are blocked
+* Fix network inventory on MacOSX when networksetup reports nothing
 
 packaging:
 * Update Windows packaging to use:

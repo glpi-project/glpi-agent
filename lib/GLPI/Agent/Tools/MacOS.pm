@@ -121,6 +121,14 @@ sub _extractStoragesFromXml {
     foreach my $storage (_recSubStorage($dict, $sublistkey, 0)) {
         my $name = $storage->{_name}
             or next;
+        # Don't lose storages sharing the same name
+        if (exists($storages->{$name})) {
+            my $index = 0;
+            while (exists($storages->{$name."_$index"})) {
+                $index++;
+            }
+            $name = $name."_$index";
+        }
         $storages->{$name} = $storage;
     }
 

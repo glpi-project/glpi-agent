@@ -13,6 +13,27 @@ use GLPI::Test::Inventory;
 use GLPI::Agent::Task::Inventory::MacOS::Memory;
 
 my %memories_tests = (
+    # Slot numbers with 2 digits
+    'SPMemoryDataType-dimm10' => [
+        {
+            NUMSLOTS     => '1',
+            CAPTION      => 'Status: OK',
+            TYPE         => 'DDR4',
+            SERIALNUMBER => '0x11111111',
+            SPEED        => '2933',
+            CAPACITY     => 8192,
+            DESCRIPTION  => 'HMA81GR7CJR8N-WM',
+        },
+        {
+            NUMSLOTS     => '10',
+            CAPTION      => 'Status: OK',
+            TYPE         => 'DDR4',
+            SERIALNUMBER => '0x22222222',
+            SPEED        => '2933',
+            CAPACITY     => 8192,
+            DESCRIPTION  => 'HMA81GR7CJR8N-WM',
+        },
+    ],
     '10.4-powerpc' => [
         {
             NUMSLOTS     => '0',
@@ -234,7 +255,7 @@ my %memory_tests = (
 plan tests =>
     (2 * scalar keys %memories_tests) +
     (scalar keys %memory_tests)       +
-    1;
+    2;
 
 my $inventory = GLPI::Test::Inventory->new();
 
@@ -253,3 +274,27 @@ foreach my $test (keys %memory_tests) {
     my $memory = GLPI::Agent::Task::Inventory::MacOS::Memory::_getMemory(file => $file);
     is($memory, $memory_tests{$test}, $test);
 };
+
+# system_profiler only reports the section related to the requested data type
+{
+    my %sections = (
+        SPMemoryDataType    => 'Memory',
+        SPHardwareDataType  => 'Hardware',
+    );
+    my $module = 'GLPI::Agent::Task::Inventory::MacOS::Memory';
+    my $getSystemProfilerInfos = $module->can('getSystemProfilerInfos');
+
+    no strict 'refs';
+    no warnings 'redefine';
+    local *{$module.'::getSystemProfilerInfos'} = sub {
+        my (%params) = @_;
+        my $section = $sections{$params{type}};
+        my $infos = $getSystemProfilerInfos->(file => "resources/macos/system_profiler/10.6-macmini");
+        return { $section => $infos->{$section} };
+    };
+
+    is(
+        GLPI::Agent::Task::Inventory::MacOS::Memory::_getMemory(), 4096,
+        "total memory from the only requested data type"
+    );
+}

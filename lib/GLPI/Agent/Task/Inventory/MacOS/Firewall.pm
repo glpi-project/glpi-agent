@@ -42,7 +42,8 @@ sub _getFirewallStatus {
         pattern => qr/^(\d)$/,
         %params
     );
-    if ($status && $status eq '1') {
+    # 1: enabled for specific services, 2: block all incoming connections
+    if ($status && $status =~ /^[12]$/) {
         $status = STATUS_ON;
     } else {
         $status = STATUS_OFF;

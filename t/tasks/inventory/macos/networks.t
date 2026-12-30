@@ -12,6 +12,7 @@ use Test::NoWarnings;
 
 use GLPI::Agent::Task::Inventory::MacOS::Networks;
 use GLPI::Agent::Inventory;
+use GLPI::Agent::Logger;
 
 my %tests = (
     'macosx-01' => [
@@ -779,7 +780,7 @@ my %tests = (
     ],
 );
 
-plan tests => (scalar keys %tests)*3 + 1;
+plan tests => (scalar keys %tests)*3 + 3;
 
 foreach my $test (keys %tests) {
     my $ifconfig_file = "resources/macos/ifconfig/$test";
@@ -820,4 +821,29 @@ foreach my $test (keys %tests) {
         print STDERR $dumper->Dump();
         fail "$test: still no result integrated";
     }
+}
+
+# networksetup may output nothing
+{
+    my $module = 'GLPI::Agent::Task::Inventory::MacOS::Networks';
+    my $getAllLines = $module->can('getAllLines');
+
+    no strict 'refs';
+    no warnings 'redefine';
+    local *{$module.'::getAllLines'} = sub {
+        my (%params) = @_;
+        return unless $params{command} && $params{command} =~ /ifconfig/;
+        return $getAllLines->(file => "resources/macos/ifconfig/macosx-01");
+    };
+
+    my $nets;
+    lives_ok {
+        $nets = GLPI::Agent::Task::Inventory::MacOS::Networks::_getInterfaces(
+            logger => GLPI::Agent::Logger->new()
+        );
+    } "_getInterfaces() without networksetup output";
+    is(
+        scalar(@{$nets // []}), scalar(@{$tests{'macosx-01'}}),
+        "all interfaces found without networksetup output"
+    );
 }
