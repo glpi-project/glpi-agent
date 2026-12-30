@@ -348,7 +348,13 @@ sub runTask {
 
         $self->{logger}->debug("forking process $$ to handle task $name");
 
-        $self->runTaskReal($target, $name, $response);
+        # Always leave from here, even if the task dies. Otherwise the error would
+        # be caught by our caller, this process would become another daemon and
+        # the parent would wait for it forever.
+        eval {
+            $self->runTaskReal($target, $name, $response);
+        };
+        $self->{logger}->error("$name task failure: $EVAL_ERROR") if $EVAL_ERROR;
 
         $self->fork_exit();
     }
