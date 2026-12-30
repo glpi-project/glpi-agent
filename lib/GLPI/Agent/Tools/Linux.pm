@@ -764,12 +764,12 @@ sub getDefaultGatewayFromIp {
             or next;
         my ($thisvia) = $info =~ /\bvia\s+(\S+)\b/
             or next;
+        # A route without metric has the highest priority
         my ($thismetric) = $info =~ /\bmetric\s+(\d+)\b/;
+        $thismetric = int($thismetric // 0);
         # Only keep route with lower metric
-        if ($thismetric) {
-            next if $metric && int($thismetric) >= $metric;
-            $metric = int($thismetric);
-        }
+        next if defined($metric) && $thismetric >= $metric;
+        $metric  = $thismetric;
         $gateway = $thisvia;
     }
 

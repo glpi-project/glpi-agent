@@ -1354,6 +1354,9 @@ my %gateway_tests = (
     'default-gateway-1' => '192.168.1.254',
     'default-gateway-2' => '192.168.1.254',
     'default-gateway-3' => '192.168.1.254',
+    # A route without metric has the highest priority
+    'default-gateway-4' => '10.0.0.1',
+    'default-gateway-5' => '10.0.0.1',
 );
 
 plan tests => 1 +
