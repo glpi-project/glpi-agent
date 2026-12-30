@@ -202,7 +202,8 @@ sub getFilesystemsFromDf {
 
         # skip some virtual filesystems
         next if $total !~ /^\d+$/ || $total == 0;
-        next if $free  !~ /^\d+$/ || $free  == 0;
+        next if $free  !~ /^\d+$/;
+        next if $free  == 0 && !_canBeFull($infos[0], $filesystem);
 
         push @filesystems, {
             VOLUMN     => $infos[0],
@@ -214,6 +215,18 @@ sub getFilesystemsFromDf {
     }
 
     return wantarray ? @filesystems : \@filesystems ;
+}
+
+# Virtual filesystems and read-only images are always reported without free space
+sub _canBeFull {
+    my ($volume, $type) = @_;
+
+    $type = "" unless defined($type);
+
+    return 0 if $type =~ /^(?:squashfs|erofs|cramfs|romfs|iso9660|udf|cd9660|cddafs|hsfs)$/;
+
+    # Expect a device, a network share or a zfs dataset
+    return $volume =~ m{^/|:/} || $type eq 'zfs' ? 1 : 0;
 }
 
 sub getFilesystemsTypesFromMount {
