@@ -1,0 +1,24 @@
+Printers:
+
+    Brother HL-L2350DW:
+
+      Status: Idle
+      Print Server: Local
+      Driver Version: 1.2
+      Default: No
+      Shared: No
+      URI: usb://Brother/HL-L2350DW%20series?serial=E12345A6N789012
+      PPD: Brother HL-L2350DW series CUPS
+      CUPS Version: 2.3.4 (cups-499)
+
+    Office LaserJet:
+
+      Status: Idle
+      Print Server: Local
+      Driver Version: 4.1
+      Default: Yes
+      Shared: No
+      URI: ipp://192.168.1.20/ipp/print
+      PPD: HP LaserJet 400 M401dn
+      CUPS Version: 2.3.4 (cups-499)
+

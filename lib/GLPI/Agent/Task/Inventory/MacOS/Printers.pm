@@ -25,7 +25,10 @@ sub doInventory {
     my $info = $infos->{Printers};
 
     foreach my $printer (sort keys %$info) {
-        next unless ref($info->{printer}) eq 'HASH';
+        next unless ref($info->{$printer}) eq 'HASH';
+
+        # Skip the message reported in place of printers when the list is empty
+        next unless $info->{$printer}->{URI} || $info->{$printer}->{PPD};
 
         $inventory->addEntry(
             section => 'PRINTERS',
