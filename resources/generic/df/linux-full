@@ -1,0 +1,9 @@
+Filesystem  Type       1024-blocks      Used Available Capacity Mounted on
+/dev/sda1   ext4          51276544  17866752  30801920      37% /
+/dev/sdb1   ext4         102737920 102737920         0     100% /data
+nas:/export nfs4         209715200 209715200         0     100% /mnt/my nas
+tank/backup zfs          104857600 104857600         0     100% /tank/backup
+/dev/loop0  squashfs         65536     65536         0     100% /snap/core20/2015
+/dev/sr0    iso9660        3994624   3994624         0     100% /media/cdrom
+/dev/sr1    udf            7994624   7994624         0     100% /media/dvd
+snapfuse    fuse.snapfuse    65536     65536         0     100% /snap/lxd/24061

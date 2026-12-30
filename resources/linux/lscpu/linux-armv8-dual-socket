@@ -1,0 +1,16 @@
+Architecture:                    aarch64
+CPU op-mode(s):                  32-bit, 64-bit
+Byte Order:                      Little Endian
+CPU(s):                          128
+On-line CPU(s) list:             0-127
+Vendor ID:                       ARM
+Model name:                      Neoverse-N1
+Model:                           1
+Thread(s) per core:              1
+Core(s) per socket:              64
+Socket(s):                       2
+Stepping:                        r3p1
+CPU max MHz:                     3000.0000
+CPU min MHz:                     1000.0000
+BogoMIPS:                        50.00
+Flags:                           fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid

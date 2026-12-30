@@ -569,6 +569,17 @@ my %hal_tests = (
 );
 
 my %smartctl_tests = (
+    'serial-with-dash' => {
+        TYPE         => 'disk',
+        DESCRIPTION  => 'SATA',
+        SERIALNUMBER => 'WD-WCC7K0AAAAAA',
+        DISKSIZE     => 4000787,
+        MANUFACTURER => 'Western Digital',
+        FIRMWARE     => '82.00A82',
+        MODEL        => 'WDC WD40EFRX-68N32N0',
+        INTERFACE    => 'SATA',
+        WWN          => '50014ee2b0000001',
+    },
     sample1 => {
         TYPE         => 'disk',
         DESCRIPTION  => 'SATA',
@@ -1040,8 +1051,8 @@ my %ipaddrshow_tests = (
             MACADDR     => '00:00:00:00:00:00',
             STATUS      => 'Up',
             IPADDRESS6  => '::1',
-            IPSUBNET6   => '::',
-            IPMASK6     => 'fff0::',
+            IPSUBNET6   => '::1',
+            IPMASK6     => 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
         },
         {
             DESCRIPTION => 'eth0',
@@ -1120,8 +1131,8 @@ my %ipaddrshow_tests = (
             MACADDR     => '00:00:00:00:00:00',
             STATUS      => 'Up',
             IPADDRESS6  => '::1',
-            IPSUBNET6   => '::',
-            IPMASK6     => 'fff0::',
+            IPSUBNET6   => '::1',
+            IPMASK6     => 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
         },
         {
             DESCRIPTION => 'eth0',
@@ -1181,8 +1192,8 @@ my %ipaddrshow_tests = (
             MACADDR     => '00:00:00:00:00:00',
             STATUS      => 'Up',
             IPADDRESS6  => '::1',
-            IPSUBNET6   => '::',
-            IPMASK6     => 'fff0::',
+            IPSUBNET6   => '::1',
+            IPMASK6     => 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
         },
         {
             DESCRIPTION => 'eth0',
@@ -1231,8 +1242,8 @@ my %ipaddrshow_tests = (
             MACADDR     => '00:00:00:00:00:00',
             STATUS      => 'Up',
             IPADDRESS6  => '::1',
-            IPSUBNET6   => '::',
-            IPMASK6     => 'fff0::',
+            IPSUBNET6   => '::1',
+            IPMASK6     => 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
         },
         {
             DESCRIPTION => 'wlan0',
@@ -1293,8 +1304,8 @@ my %ipaddrshow_tests = (
             MACADDR     => '00:00:00:00:00:00',
             STATUS      => 'Up',
             IPADDRESS6  => '::1',
-            IPSUBNET6   => '::',
-            IPMASK6     => 'fff0::',
+            IPSUBNET6   => '::1',
+            IPMASK6     => 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
         },
         {
             DESCRIPTION => 'eth0',
@@ -1354,6 +1365,9 @@ my %gateway_tests = (
     'default-gateway-1' => '192.168.1.254',
     'default-gateway-2' => '192.168.1.254',
     'default-gateway-3' => '192.168.1.254',
+    # A route without metric has the highest priority
+    'default-gateway-4' => '10.0.0.1',
+    'default-gateway-5' => '10.0.0.1',
 );
 
 plan tests => 1 +

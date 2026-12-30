@@ -7,6 +7,13 @@ Warning for developers: Don't change/remove any entry which doesn't concern your
 core:
 * Fix daemon hanging after a task died in its forked process
 
+inventory:
+* Report full filesystems and support spaces in mount points on unix platforms
+* Fix disk serial number truncated on dash while using smartctl on linux
+* Fix IPv6 mask and subnet for prefix length greater than 99 on linux
+* Prefer default route without metric when looking for default gateway on linux
+* Report one cpu by socket on linux ARM platforms
+
 packaging:
 * Update Windows packaging to use:
   - msys2-base 20261216

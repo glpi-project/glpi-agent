@@ -491,6 +491,7 @@ sub getInfoFromSmartctl {
         'user capacity'    => qr/([\d\.\,\s]+(?:\w+)?)/,
         'device model'     => qr/([\w\s\-]+)/,
         'firmware version' => qr/(\S+)/,
+        'serial number'    => qr/^(\S+)/,
         'lu wwn device id' => qr/((?:0x)?[[:xdigit:]\h]+)/,
     };
 
@@ -688,7 +689,7 @@ sub getInterfacesFromIp {
             }
         } elsif ($line =~ /link\/\S+ ($any_mac_address_pattern)?/) {
             $interface->{MACADDR} = $1;
-        } elsif ($line =~ /inet6 (\S+)\/(\d{1,2})/) {
+        } elsif ($line =~ /inet6 (\S+)\/(\d{1,3})/) {
             my $address = $1;
             my $mask    = getNetworkMaskIPv6($2);
             my $subnet  = getSubnetAddressIPv6($address, $mask);
@@ -764,12 +765,12 @@ sub getDefaultGatewayFromIp {
             or next;
         my ($thisvia) = $info =~ /\bvia\s+(\S+)\b/
             or next;
+        # A route without metric has the highest priority
         my ($thismetric) = $info =~ /\bmetric\s+(\d+)\b/;
+        $thismetric = int($thismetric // 0);
         # Only keep route with lower metric
-        if ($thismetric) {
-            next if $metric && int($thismetric) >= $metric;
-            $metric = int($thismetric);
-        }
+        next if defined($metric) && $thismetric >= $metric;
+        $metric  = $thismetric;
         $gateway = $thisvia;
     }
 

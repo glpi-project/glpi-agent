@@ -270,6 +270,24 @@ my %arm = (
             SPEED        => '2900',
         },
     ],
+    'linux-armv8-dual-socket' => [
+        {
+            ARCH         => 'aarch64',
+            NAME         => 'Neoverse-N1',
+            CORE         => '64',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '3000',
+        },
+        {
+            ARCH         => 'aarch64',
+            NAME         => 'Neoverse-N1',
+            CORE         => '64',
+            MANUFACTURER => 'ARM',
+            THREAD       => '1',
+            SPEED        => '3000',
+        },
+    ],
     'linux-debian-13-armv8' => [
         # Source: https://openbenchmarking.org/system/2605080-NE-NEWTEST8141/new%20run
         # OS: Debian 13

@@ -64,6 +64,7 @@ my %fields = (
     THREAD          => qr/^Thread\(s\) per core$/i,
     MANUFACTURER    => qr/^Vendor ID$/i,
     SPEED           => qr/^CPU max MHz$/i,
+    _SOCKETS        => qr/^Socket\(s\)$/i,
     # Flags is the last field for each cpu
     _LAST_FIELD     => qr/^Flags$/i,
 );
@@ -76,6 +77,7 @@ sub _getCPUsFromLscpu {
         or return;
 
     my @cpus;
+    my $sockets = 1;
 
     my $cpu = {
             ARCH            => "arm",
@@ -94,8 +96,14 @@ sub _getCPUsFromLscpu {
         if ($key eq '_LAST_FIELD') {
             $cpu->{NAME} = ($cpu->{ARCH} // $cpu->{MANUFACTURER}) . " Processor"
                 if empty($cpu->{NAME});
-            # push a copy of current cpu
-            push @cpus, { %{$cpu} };
+            # push a copy of current cpu for each socket
+            push @cpus, map { { %{$cpu} } } 1..$sockets;
+            next;
+        }
+
+        if ($key eq '_SOCKETS') {
+            # Can be "-" when unknown
+            $sockets = $value =~ /^([1-9]\d*)$/ ? int($1) : 1;
             next;
         }
 
@@ -110,7 +118,7 @@ sub _getCPUsFromLscpu {
         $cpu->{NAME} = ($cpu->{ARCH} // $cpu->{MANUFACTURER}) . " Processor"
             if empty($cpu->{NAME});
 
-        push @cpus, $cpu ;
+        push @cpus, map { { %{$cpu} } } 1..$sockets;
     }
 
     return @cpus;

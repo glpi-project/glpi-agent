@@ -70,6 +70,37 @@ my %df_tests = (
             FILESYSTEM => 'crypt'
         }
     ],
+    # Only real filesystems must be kept when no more space is available
+    'linux-full' => [
+        {
+            VOLUMN     => '/dev/sda1',
+            TOTAL      => '50074',
+            FREE       => '30080',
+            TYPE       => '/',
+            FILESYSTEM => 'ext4'
+        },
+        {
+            VOLUMN     => '/dev/sdb1',
+            TOTAL      => '100330',
+            FREE       => '0',
+            TYPE       => '/data',
+            FILESYSTEM => 'ext4'
+        },
+        {
+            VOLUMN     => 'nas:/export',
+            TOTAL      => '204800',
+            FREE       => '0',
+            TYPE       => '/mnt/my nas',
+            FILESYSTEM => 'nfs4'
+        },
+        {
+            VOLUMN     => 'tank/backup',
+            TOTAL      => '102400',
+            FREE       => '0',
+            TYPE       => '/tank/backup',
+            FILESYSTEM => 'zfs'
+        },
+    ],
     'linux-bigdisk' => [
         {
             VOLUMN     => 'udev',
