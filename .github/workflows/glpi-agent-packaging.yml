@@ -546,7 +546,7 @@ jobs:
       with:
         upload_url: ${{ needs.setup-release.outputs.upload_url }}
         asset_path: ${{ steps.snapcraft.outputs.snap }}
-        asset_name: ${{ steps.snapcraft.outputs.snap }}
+        asset_name: glpi-agent_${{ needs.setup-release.outputs.version }}_amd64.snap
         asset_content_type: application/octet-stream
 
   linux-debian-packaging:
