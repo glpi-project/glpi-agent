@@ -202,7 +202,26 @@ sub getFilesystemsFromDf {
 
         # skip some virtual filesystems
         next if $total !~ /^\d+$/ || $total == 0;
-        next if $free  !~ /^\d+$/ || $free  == 0;
+        next if $free  !~ /^\d+$/;
+        if ($free  == 0) {
+            # Virtual filesystems and read-only images are always reported without free space
+            next unless defined($filesystem);
+            # Filter out filesystem if expected full like commonly read-only fs
+            next if $filesystem =~ /^(?:
+                squashfs |
+                erofs    |
+                cramfs   |
+                romfs    |
+                iso9660  |
+                udf      |
+                cd9660   |
+                cddafs   |
+                hsfs
+            )$/x;
+
+            # Expect a device, a network share or a zfs dataset
+            next unless $infos[0] =~ m{^/|:/} || $filesystem eq 'zfs';
+        }
 
         push @filesystems, {
             VOLUMN     => $infos[0],
