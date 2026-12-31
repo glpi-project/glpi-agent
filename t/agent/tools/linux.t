@@ -569,6 +569,17 @@ my %hal_tests = (
 );
 
 my %smartctl_tests = (
+    'serial-with-dash' => {
+        TYPE         => 'disk',
+        DESCRIPTION  => 'SATA',
+        SERIALNUMBER => 'WD-WCC7K0AAAAAA',
+        DISKSIZE     => 4000787,
+        MANUFACTURER => 'Western Digital',
+        FIRMWARE     => '82.00A82',
+        MODEL        => 'WDC WD40EFRX-68N32N0',
+        INTERFACE    => 'SATA',
+        WWN          => '50014ee2b0000001',
+    },
     sample1 => {
         TYPE         => 'disk',
         DESCRIPTION  => 'SATA',

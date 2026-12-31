@@ -1,0 +1,11 @@
+smartctl 7.2 2020-12-30 r5155 [x86_64-linux-5.10.0] (local build)
+Copyright (C) 2002-20, Bruce Allen, Christian Franke, www.smartmontools.org
+
+=== START OF INFORMATION SECTION ===
+Model Family:     Western Digital Red
+Device Model:     WDC WD40EFRX-68N32N0
+Serial Number:    WD-WCC7K0AAAAAA
+LU WWN Device Id: 5 0014ee 2b0000001
+Firmware Version: 82.00A82
+User Capacity:    4,000,787,030,016 bytes [4.00 TB]
+SATA Version is:  SATA 3.1, 6.0 Gb/s (current: 6.0 Gb/s)
