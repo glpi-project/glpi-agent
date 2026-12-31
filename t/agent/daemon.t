@@ -6,9 +6,9 @@ use lib 't/lib';
 
 use English qw(-no_match_vars);
 use File::Temp qw(tempdir);
-use POSIX qw(_exit);
 use Test::Deep;
 use Test::More;
+use Test::MockModule;
 
 use GLPI::Agent;
 use GLPI::Agent::Config;
@@ -98,19 +98,25 @@ SKIP: {
     my $test_pid = $PID;
     my $started  = tempdir(CLEANUP => 1) . '/started';
     my $escaped  = $started . '-escaped';
-    my $touch    = sub { open(my $fh, '>', $_[0]) or _exit(1); close($fh); };
 
-    no warnings qw(redefine once);
-    local *GLPI::Agent::Daemon::runTaskReal = sub {
-        $touch->($started);
-        die "task failure\n";
-    };
+    sub _touch {
+        my ($file) = @_;
+        open my $fh, '>', $file or die "touch error\n";
+        close($fh);
+    }
 
-    my ($target) = $agent->getTargets();
+    my $module = Test::MockModule->new('GLPI::Agent::Daemon');
+    $module->mock(
+        runTaskReal => sub {
+            _touch($started);
+            die "task failure\n";
+        }
+    );
+
     my $completed = eval {
         local $SIG{ALRM} = sub { die "timeout\n" };
         alarm 20;
-        $agent->runTask($target, 'Inventory');
+        $agent->runTask(undef, 'Inventory');
         alarm 0;
         1;
     };
@@ -118,8 +124,8 @@ SKIP: {
 
     # Only the forked process can be there with another pid
     if ($PID != $test_pid) {
-        $touch->($escaped);
-        _exit(0);
+        _touch($escaped);
+        exit(0);
     }
 
     ok ($completed, "runTask() returned after task failure") or diag($error);
