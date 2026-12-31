@@ -5,7 +5,7 @@ use warnings;
 use lib 't/lib';
 
 use English qw(-no_match_vars);
-use Test::Deep qw(cmp_deeply);
+use Test::Deep qw(bag cmp_deeply);
 use Test::More;
 use Test::MockModule;
 use UNIVERSAL::require;
@@ -962,7 +962,7 @@ my %macos_tests = (
     },
 );
 
-plan tests => (scalar keys %edid_tests) + (2 * scalar keys %macos_tests) + 1;
+plan tests => (scalar keys %edid_tests) + (2 * scalar keys %macos_tests) + 6 + 1;
 
 foreach my $test (sort keys %edid_tests) {
     my $dumper;
@@ -1024,4 +1024,82 @@ foreach my $test (sort keys %macos_tests) {
         print STDERR "====\nExpected inventory: ", $dumper->Dump();
     }
     cmp_deeply(\@screeninv, $macos_tests{$test}->{invtest}, "MacOS: $test invtest");
+}
+
+# Distinct monitors with zero serial numbers must not share attributes.
+{
+    my $first = getAllLines(
+        file => 'resources/generic/edid/crt.iiyama-404'
+    ) or die "Cannot read first EDID fixture: $!";
+
+    my $second = getAllLines(
+        file => 'resources/generic/edid/lcd.cmc-17-AD'
+    ) or die "Cannot read second EDID fixture: $!";
+
+    my $collect = sub {
+        my @screens = map { { edid => $_ } } @_;
+
+        return [
+            GLPI::Agent::Task::Inventory::Generic::Screen::_getScreens(
+                screens => \@screens,
+                datadir => './share'
+            )
+        ];
+    };
+
+    my $first_screen  = $collect->($first);
+    my $second_screen = $collect->($second);
+
+    is_deeply(
+        [ map { $_->{SERIAL} } @$first_screen ],
+        [ '00000000' ],
+        'First EDID fixture produces one zero-serial monitor'
+    );
+
+    is_deeply(
+        [ map { $_->{SERIAL} } @$second_screen ],
+        [ '00000000' ],
+        'Second EDID fixture produces one zero-serial monitor'
+    );
+
+    my $combined = $collect->($first, $second);
+
+    cmp_deeply(
+        $combined,
+        bag(@$first_screen, @$second_screen),
+        'Distinct monitors with zero serial numbers remain separate'
+    );
+
+    cmp_deeply(
+        $collect->($second, $first),
+        $combined,
+        'Zero serial monitor inventory is independent of detection order'
+    );
+
+    cmp_deeply(
+        $collect->($first, $first),
+        $first_screen,
+        'Duplicate observations of the same monitor remain merged'
+    );
+
+    my @without_edid =
+        GLPI::Agent::Task::Inventory::Generic::Screen::_getScreens(
+            screens => [
+                {
+                    SERIAL  => '00000000',
+                    CAPTION => 'Display without EDID'
+                }
+            ]
+        );
+
+    cmp_deeply(
+        \@without_edid,
+        [
+            {
+                SERIAL  => '00000000',
+                CAPTION => 'Display without EDID'
+            }
+        ],
+        'Preserve monitor information when EDID is unavailable'
+    );
 }

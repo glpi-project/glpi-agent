@@ -369,6 +369,10 @@ sub _getScreens {
         # Add or merge found values
         my $serial = $screen->{SERIAL} || $screen->{BASE64}
             or next;
+
+        # Avoid merging distinct monitors with an all-zero EDID serial.
+        $serial = $screen->{BASE64}
+            if $serial eq '00000000' && $screen->{BASE64};
         if (!exists($screens{$serial})) {
             $screens{$serial} = $screen ;
         } else {
