@@ -6,11 +6,13 @@ use lib 't/lib';
 
 use Test::Deep;
 use Test::Exception;
+use Test::MockModule;
 use Test::More;
 use Test::NoWarnings;
+use UNIVERSAL::require;
 
 use GLPI::Test::Inventory;
-use GLPI::Agent::Task::Inventory::MacOS::Printers;
+use GLPI::Agent::Tools::MacOS;
 
 my %tests = (
     # Sample without any printer
@@ -31,15 +33,20 @@ my %tests = (
 
 plan tests => (2 * scalar keys %tests) + 1;
 
-my $module = 'GLPI::Agent::Task::Inventory::MacOS::Printers';
-my $getSystemProfilerInfos = $module->can('getSystemProfilerInfos');
+my $module = Test::MockModule->new('GLPI::Agent::Tools::MacOS');
+
+my $file;
+$module->mock(
+    getSystemProfilerInfos => sub {
+        return $module->original('getSystemProfilerInfos')->(@_, file => $file);
+    }
+);
+
+# Must be loaded after the mock as it imports getSystemProfilerInfos()
+GLPI::Agent::Task::Inventory::MacOS::Printers->require();
 
 foreach my $test (sort keys %tests) {
-    no strict 'refs';
-    no warnings 'redefine';
-    local *{$module.'::getSystemProfilerInfos'} = sub {
-        return $getSystemProfilerInfos->(@_, file => "resources/macos/system_profiler/$test");
-    };
+    $file = "resources/macos/system_profiler/$test";
 
     my $inventory = GLPI::Test::Inventory->new();
     lives_ok {
