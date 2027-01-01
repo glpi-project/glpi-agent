@@ -302,6 +302,9 @@ sub run {
                 # Support glpi-netdiscovery --control option & local task from ToolBox
                 $self->{_control} = $job->control;
 
+                # Keep the END client out of subsequent Windows pseudo-forks.
+                local $self->{client} if $OSNAME eq 'MSWin32' && $worker_count > 1;
+
                 # send final message to the server before cleaning jobs
                 $self->_sendStopMessage($jobid) unless $job->localtask;
 
